@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import joblib
 import pandas as pd
 import streamlit as st
@@ -11,14 +13,21 @@ st.write(
 )
 
 # Load the saved pipeline (scaler + encoder + RandomForest)
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = (
+    BASE_DIR / "models" / "churn_model.joblib"
+    if (BASE_DIR / "models" / "churn_model.joblib").exists()
+    else BASE_DIR / "churn_model.joblib"
+)
+
 @st.cache_resource
 def load_model():
-    return joblib.load("models/churn_model.joblib")
+    return joblib.load(MODEL_PATH)
 
 try:
     model = load_model()
 except Exception as e:
-    st.error(f"Could not load model from `models/churn_model.joblib`. Error: {e}")
+    st.error(f"Could not load model from `{MODEL_PATH}`. Error: {e}")
     st.stop()
 
 with st.form("churn_form"):
